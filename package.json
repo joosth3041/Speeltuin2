@@ -1,0 +1,50 @@
+{
+  "name": "veertiendagenbrief-generator",
+  "version": "0.1.5",
+  "description": "Lokale Windows-app voor 14-dagen incassobrief voor een fysiotherapiepraktijk.",
+  "author": "Joost",
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test --test-isolation=none",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "nl.fysiopraktijk.veertiendagenbrief",
+    "productName": "14-dagenbrief Generator",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "README.md"
+    ],
+    "extraResources": [
+      {
+        "from": "config/sender.json",
+        "to": "config/sender.json"
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "docx": "^9.5.1"
+  },
+  "devDependencies": {
+    "electron": "^35.3.0",
+    "electron-builder": "^25.1.8",
+    "jszip": "^3.10.1"
+  }
+}

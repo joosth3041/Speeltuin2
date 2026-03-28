@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>14-dagenbrief Generator</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./renderer.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Lokale briefgenerator</p>
+          <h1>14-dagenbrief voor openstaande facturen</h1>
+          <p class="hero-copy">
+            Vul de klantgegevens en hoofdsom in. De app berekent automatisch de
+            incassokosten, toont de brief en slaat een Word-document op.
+          </p>
+        </div>
+        <div class="hero-badge">
+          <span>Fysiotherapiepraktijk</span>
+          <strong>Consumentenbrief</strong>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="card input-card">
+          <div class="section-header">
+            <div>
+              <p class="section-kicker">Invoer</p>
+              <h2>Klant en factuur</h2>
+            </div>
+            <button id="open-settings" class="secondary-button" type="button">
+              Instellingen
+            </button>
+          </div>
+
+          <form id="letter-form" novalidate>
+            <label class="field">
+              <span>Naam klant</span>
+              <input
+                id="customerName"
+                name="customerName"
+                autocomplete="off"
+                placeholder="Bijvoorbeeld: Jan Jansen"
+              />
+              <small id="customerName-error" class="field-error"></small>
+            </label>
+
+            <label class="field">
+              <span>Adres klant</span>
+              <textarea
+                id="customerAddress"
+                name="customerAddress"
+                rows="4"
+                placeholder="Straatnaam 1&#10;1234 AB Amsterdam"
+              ></textarea>
+              <small id="customerAddress-error" class="field-error"></small>
+            </label>
+
+            <label class="field">
+              <span>Factuurnummer</span>
+              <input
+                id="invoiceNumber"
+                name="invoiceNumber"
+                autocomplete="off"
+                placeholder="Bijvoorbeeld: 2026-014"
+              />
+              <small id="invoiceNumber-error" class="field-error"></small>
+            </label>
+
+            <label class="field">
+              <span>Openstaand bedrag</span>
+              <input
+                id="outstandingAmount"
+                name="outstandingAmount"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="Bijvoorbeeld: 145,00"
+              />
+              <small id="outstandingAmount-error" class="field-error"></small>
+            </label>
+
+            <div class="action-row">
+              <button id="load-demo" class="secondary-button" type="button">
+                Laad demo
+              </button>
+              <button id="generate-button" class="primary-button" type="submit">
+                Genereer Word-document
+              </button>
+              <p id="status-message" class="status-message" aria-live="polite"></p>
+            </div>
+          </form>
+
+          <div id="config-banner" class="config-banner" hidden>
+            <strong>Praktijkconfig</strong>
+            <p id="config-banner-text"></p>
+          </div>
+        </section>
+
+        <section class="preview-stack">
+          <section class="card summary-card">
+            <div class="section-header compact">
+              <div>
+                <p class="section-kicker">Berekening</p>
+                <h2>Totaaloverzicht</h2>
+              </div>
+            </div>
+
+            <dl class="summary-grid">
+              <div class="summary-item">
+                <dt>Hoofdsom</dt>
+                <dd id="summary-principal">-</dd>
+              </div>
+              <div class="summary-item">
+                <dt>Incassokosten</dt>
+                <dd id="summary-incasso">-</dd>
+              </div>
+              <div class="summary-item">
+                <dt id="summary-vat-label">21% btw</dt>
+                <dd id="summary-vat">-</dd>
+              </div>
+              <div class="summary-item total">
+                <dt>Totaal bij uitblijven betaling</dt>
+                <dd id="summary-total">-</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="card preview-card">
+            <div class="section-header compact">
+              <div>
+                <p class="section-kicker">Briefweergave</p>
+                <h2>Live preview</h2>
+              </div>
+              <p id="config-path" class="config-path"></p>
+            </div>
+            <div id="preview" class="letter-preview empty-state">
+              Vul alle velden in om de brief te tonen.
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="settings-modal" class="modal-overlay" hidden>
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <p class="section-kicker">Instellingen</p>
+            <h2>Praktijk en brieftekst</h2>
+          </div>
+          <button id="close-settings" class="icon-button" type="button" aria-label="Sluiten">
+            x
+          </button>
+        </div>
+
+        <form id="settings-form" class="settings-form" novalidate>
+          <section class="settings-section">
+            <h3>Praktijkinformatie</h3>
+
+            <label class="field">
+              <span>Praktijknaam</span>
+              <input id="settings-companyName" name="companyName" />
+            </label>
+
+            <label class="field">
+              <span>Adresregels</span>
+              <textarea
+                id="settings-addressLines"
+                name="addressLines"
+                rows="3"
+                placeholder="Straatnaam 1&#10;1234 AB Amsterdam"
+              ></textarea>
+            </label>
+
+            <label class="field">
+              <span>Contactregel</span>
+              <input
+                id="settings-contactLine"
+                name="contactLine"
+                placeholder="T 020 123 45 67 | E administratie@praktijk.nl"
+              />
+            </label>
+
+            <label class="field">
+              <span>Betaalinstructie</span>
+              <input
+                id="settings-paymentInstruction"
+                name="paymentInstruction"
+                placeholder="overmaken op IBAN ..."
+              />
+            </label>
+
+            <div class="settings-grid">
+              <label class="field">
+                <span>Plaats</span>
+                <input id="settings-place" name="place" />
+              </label>
+
+              <label class="field">
+                <span>Ondertekenaar</span>
+                <input id="settings-signatoryName" name="signatoryName" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Functie / regel onder naam</span>
+              <input id="settings-signatoryTitle" name="signatoryTitle" />
+            </label>
+          </section>
+
+          <section class="settings-section">
+            <h3>Brieftekst</h3>
+
+            <label class="field">
+              <span>Onderwerp</span>
+              <input
+                id="settings-template-subject"
+                name="templateSubject"
+                placeholder="14-dagenbrief inzake factuur {{invoiceNumber}}"
+              />
+            </label>
+
+            <label class="field">
+              <span>Aanhef</span>
+              <input
+                id="settings-template-salutation"
+                name="templateSalutation"
+                placeholder="Geachte heer/mevrouw,"
+              />
+            </label>
+
+            <label class="field">
+              <span>Brieftekst</span>
+              <textarea
+                id="settings-template-body"
+                name="templateBody"
+                rows="12"
+              ></textarea>
+            </label>
+
+            <label class="field">
+              <span>Afsluiting</span>
+              <input
+                id="settings-template-closingGreeting"
+                name="templateClosingGreeting"
+                placeholder="Met vriendelijke groet,"
+              />
+            </label>
+
+            <div class="template-help">
+              <strong>Beschikbare placeholders</strong>
+              <p>
+                Gebruik bijvoorbeeld <code>{{factuurnummer}}</code>,
+                <code>{{hoofdsom}}</code>, <code>{{incassokosten}}</code>,
+                <code>{{btw}}</code>, <code>{{totaal}}</code>,
+                <code>{{betaalinstructieZin}}</code>, <code>{{klantnaam}}</code>,
+                <code>{{praktijknaam}}</code> en <code>{{datumregel}}</code>.
+              </p>
+              <p>De Engelstalige varianten zoals <code>{{invoiceNumber}}</code> werken ook.</p>
+              <p>Scheid alinea's met een lege regel.</p>
+            </div>
+          </section>
+
+          <div class="modal-footer">
+            <button id="load-demo-config" class="secondary-button" type="button">
+              Laad demo-praktijk
+            </button>
+            <button id="open-config-location" class="secondary-button" type="button">
+              Open configmap
+            </button>
+            <p id="settings-status" class="status-message" aria-live="polite"></p>
+            <button id="save-settings" class="primary-button" type="submit">
+              Instellingen opslaan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

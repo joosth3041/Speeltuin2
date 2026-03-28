@@ -1,0 +1,18 @@
+{
+  "companyName": "Fysiotherapie De Gracht",
+  "addressLines": [
+    "Keizersgracht 245",
+    "1016 EA Amsterdam"
+  ],
+  "contactLine": "T 020 244 11 88 | E administratie@fysiotherapiedegracht.nl",
+  "paymentInstruction": "overmaken op IBAN NL12 ABNA 0123 4567 89 ten name van Fysiotherapie De Gracht",
+  "place": "Amsterdam",
+  "signatoryName": "M. de Vries",
+  "signatoryTitle": "Praktijkadministratie Fysiotherapie De Gracht",
+  "template": {
+    "subject": "14-dagenbrief inzake factuur {{factuurnummer}}",
+    "salutation": "Geachte heer/mevrouw,",
+    "body": "Volgens onze administratie staat factuur {{factuurnummer}} voor onze fysiotherapiepraktijk nog open. Het openstaande bedrag bedraagt {{hoofdsom}}.\n\nWij verzoeken u vriendelijk om dit bedrag alsnog binnen 14 dagen nadat deze brief bij u is bezorgd aan ons te voldoen.\n\nWanneer uw betaling niet binnen deze termijn is ontvangen, bent u naast de hoofdsom ook buitengerechtelijke incassokosten verschuldigd. Deze kosten bedragen {{incassokosten}}, vermeerderd met {{btwLabelKlein}} van {{btw}}. Het totaal verschuldigde bedrag komt dan uit op {{totaal}}.\n\n{{betaalinstructieZin}}\n\nHeeft u inmiddels betaald, kruisen onze betalingen elkaar mogelijk. Neemt u in dat geval gerust contact met ons op. Ook wanneer u vragen heeft of een betalingsregeling wilt bespreken, horen wij dat graag zo spoedig mogelijk.",
+    "closingGreeting": "Met vriendelijke groet,"
+  }
+}
